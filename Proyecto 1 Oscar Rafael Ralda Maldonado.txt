@@ -1,0 +1,190 @@
+# ============================================================
+# PROYECTO 1
+# Sistema de Conversión de Unidades en Python
+# Autor: Oscar Rafael Ralda Maldonad
+# Descripción:
+# Programa de consola con menú principal y submenús para
+# convertir unidades de:
+#   - Longitud
+#   - Superficie
+#   - Volumen
+#   - Masa
+#
+# El programa permite:
+#   - Ingresar un valor numérico
+#   - Elegir unidad de origen y destino
+#   - Mostrar el resultado
+#   - Volver al menú principal
+#   - Realizar múltiples conversiones sin reiniciar
+#
+# Nota:
+# Para que el código sea más claro y ordenado, se usan funciones.
+# Esto también ayuda a cumplir con la lista de cotejo.
+# ============================================================
+
+
+# ------------------------------------------------------------
+# DICCIONARIOS DE CONVERSIÓN
+# ------------------------------------------------------------
+# Cada unidad se convierte primero a una unidad base:
+# Longitud   -> metro
+# Superficie -> metro cuadrado
+# Volumen    -> metro cúbico
+# Masa       -> kilogramo
+#
+# Luego, desde la unidad base se convierte a la unidad destino.
+# Fórmula general:
+# resultado = valor * factor_origen / factor_destino
+# ------------------------------------------------------------
+
+longitud = {
+    "1": ("metros", 1),
+    "2": ("kilómetros", 1000),
+    "3": ("pies", 0.3048),
+    "4": ("pulgadas", 0.0254)
+}
+
+superficie = {
+    "1": ("metros cuadrados", 1),
+    "2": ("kilómetros cuadrados", 1000000),
+    "3": ("pies cuadrados", 0.092903),
+    "4": ("pulgadas cuadradas", 0.00064516)
+}
+
+volumen = {
+    "1": ("metros cúbicos", 1),
+    "2": ("litros", 0.001),
+    "3": ("pies cúbicos", 0.0283168),
+    "4": ("pulgadas cúbicas", 0.0000163871)
+}
+
+masa = {
+    "1": ("kilogramos", 1),
+    "2": ("gramos", 0.001),
+    "3": ("libras", 0.453592),
+    "4": ("onzas", 0.0283495)
+}
+
+
+
+def linea():
+    print("=" * 60)
+
+
+
+def leer_numero(mensaje):
+    while True:
+        entrada = input(mensaje)
+        try:
+            valor = float(entrada)
+            return valor
+        except ValueError:
+            print("Error: debe ingresar un valor numérico válido.")
+
+
+
+def leer_opcion(mensaje, opciones_validas):
+    while True:
+        opcion = input(mensaje)
+        if opcion in opciones_validas:
+            return opcion
+        else:
+            print("Error: opción no válida. Intente de nuevo.")
+
+
+
+def mostrar_unidades(diccionario_unidades):
+    for clave, datos in diccionario_unidades.items():
+        nombre_unidad = datos[0]
+        print(f"{clave}. {nombre_unidad}")
+
+
+
+def convertir(valor, factor_origen, factor_destino):
+    return valor * factor_origen / factor_destino
+
+
+
+def submenu_conversion(nombre_categoria, diccionario_unidades):
+    while True:
+        linea()
+        print(f"CONVERSIÓN DE {nombre_categoria.upper()}")
+        linea()
+        print("Unidades disponibles:")
+        mostrar_unidades(diccionario_unidades)
+        print("5. Volver al menú principal")
+
+        opcion_submenu = leer_opcion(
+            "\nSeleccione una opción: ",
+            ["1", "2", "3", "4", "5"]
+        )
+
+        
+        if opcion_submenu == "5":
+            break
+
+    
+        valor = leer_numero("\nIngrese el valor que desea convertir: ")
+
+        print("\nSeleccione la unidad de origen:")
+        mostrar_unidades(diccionario_unidades)
+        origen = leer_opcion("Opción origen: ", ["1", "2", "3", "4"])
+
+        print("\nSeleccione la unidad de destino:")
+        mostrar_unidades(diccionario_unidades)
+        destino = leer_opcion("Opción destino: ", ["1", "2", "3", "4"])
+
+        nombre_origen = diccionario_unidades[origen][0]
+        factor_origen = diccionario_unidades[origen][1]
+
+        nombre_destino = diccionario_unidades[destino][0]
+        factor_destino = diccionario_unidades[destino][1]
+
+        resultado = convertir(valor, factor_origen, factor_destino)
+
+        linea()
+        print("RESULTADO DE LA CONVERSIÓN")
+        linea()
+        print(f"{valor} {nombre_origen} equivalen a {resultado:.6f} {nombre_destino}")
+
+        print("\n1. Realizar otra conversión en esta categoría")
+        print("2. Volver al menú principal")
+        decision = leer_opcion("Seleccione una opción: ", ["1", "2"])
+
+        if decision == "2":
+            break
+
+
+
+def menu_principal():
+    while True:
+        linea()
+        print("SISTEMA DE CONVERSIÓN DE UNIDADES")
+        linea()
+        print("1. Longitud")
+        print("2. Superficie")
+        print("3. Volumen")
+        print("4. Masa")
+        print("5. Salir")
+
+        opcion = leer_opcion("\nSeleccione una opción: ", ["1", "2", "3", "4", "5"])
+
+        if opcion == "1":
+            submenu_conversion("Longitud", longitud)
+        elif opcion == "2":
+            submenu_conversion("Superficie", superficie)
+        elif opcion == "3":
+            submenu_conversion("Volumen", volumen)
+        elif opcion == "4":
+            submenu_conversion("Masa", masa)
+        elif opcion == "5":
+            linea()
+            print("Gracias por usar el sistema de conversión de unidades.")
+            print("Programa finalizado correctamente.")
+            linea()
+            break
+
+
+
+if __name__ == "__main__":
+    menu_principal()
